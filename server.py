@@ -52,7 +52,6 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Initialize session state
 if 'key' not in st.session_state:
     st.session_state.key = None
 if 'chat_history' not in st.session_state:
@@ -62,21 +61,16 @@ if 'mode' not in st.session_state:
 if 'qber' not in st.session_state:
     st.session_state.qber = None
 
-# BB84 Simulation Functions
 def generate_random_bits(n):
-    """Generate n random bits"""
     return [random.randint(0, 1) for _ in range(n)]
 
 def generate_random_bases(n):
-    """Generate n random bases (0 = rectilinear +, 1 = diagonal x)"""
     return [random.randint(0, 1) for _ in range(n)]
 
 def encode_bits(bits, bases):
-    """Encode bits using bases"""
     return [(bit, base) for bit, base in zip(bits, bases)]
 
 def measure_qubits(encoded_bits, measurement_bases, eve_present=False, eve_bases=None):
-    """Measure qubits and return results"""
     results = []
     eve_detected = False
     
@@ -84,21 +78,18 @@ def measure_qubits(encoded_bits, measurement_bases, eve_present=False, eve_bases
         measure_base = measurement_bases[i]
         
         if eve_present and eve_bases:
-            # Eve measures first
             eve_measure_base = eve_bases[i]
             if eve_measure_base == encoding_base:
                 eve_result = bit
             else:
                 eve_result = random.randint(0, 1)
             
-            # Bob measures Eve's result
             if measure_base == encoding_base:
                 bob_result = eve_result if eve_measure_base == encoding_base else random.randint(0, 1)
             else:
                 bob_result = random.randint(0, 1)
                 eve_detected = True
         else:
-            # Normal case: Bob measures directly
             if measure_base == encoding_base:
                 bob_result = bit
             else:
@@ -109,7 +100,6 @@ def measure_qubits(encoded_bits, measurement_bases, eve_present=False, eve_bases
     return results
 
 def sift_keys(bits, alice_bases, bob_bases, bob_results):
-    """Keep only bits where bases matched"""
     sifted_key = []
     matching_indices = []
     
@@ -121,7 +111,6 @@ def sift_keys(bits, alice_bases, bob_bases, bob_results):
     return sifted_key, matching_indices
 
 def calculate_qber(alice_bits, bob_results, matching_indices, eve_present=False):
-    """Calculate Quantum Bit Error Rate"""
     if not matching_indices:
         return 0
     
@@ -134,18 +123,13 @@ def calculate_qber(alice_bits, bob_results, matching_indices, eve_present=False)
     return qber
 
 def run_bb84_simulation(n_qubits=100, eve_present=False):
-    """Run complete BB84 simulation"""
-    # Alice prepares bits and bases
     alice_bits = generate_random_bits(n_qubits)
     alice_bases = generate_random_bases(n_qubits)
     
-    # Bob chooses random bases
     bob_bases = generate_random_bases(n_qubits)
     
-    # Eve's bases (if eavesdropper present)
     eve_bases = generate_random_bases(n_qubits) if eve_present else None
     
-    # Encode and measure
     encoded = encode_bits(alice_bits, alice_bases)
     bob_results = measure_qubits(encoded, bob_bases, eve_present, eve_bases)
     
